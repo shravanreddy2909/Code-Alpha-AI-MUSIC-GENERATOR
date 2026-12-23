@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.venv/
+artifacts/
+generated_music/*.mid
