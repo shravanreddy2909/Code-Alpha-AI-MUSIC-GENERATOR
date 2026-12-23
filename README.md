@@ -1,50 +1,83 @@
 # AI Music Studio
 
-AI Music Studio is a local full-stack MIDI generator. The custom frontend is vanilla HTML, CSS, and JavaScript served by FastAPI. The backend reuses the existing PyTorch LSTM, `music21` preprocessing, checkpoint, temperature sampling, and MIDI export code in `music_model.py`.
+A full-stack AI music generation web application powered by a PyTorch LSTM model and `music21`. The backend serves both a REST API and a custom dark-themed studio interface built with vanilla HTML, CSS, and JavaScript.
 
-## Run in VS Code
+## Features
 
-Open the project folder in a PowerShell terminal:
+- **LSTM Music Generation** — Generates new MIDI compositions using temperature-based sampling, configurable sequence length, tempo, and optional seed MIDI files.
+- **Background Model Training** — Trigger LSTM training directly from the UI or API with live epoch and loss tracking.
+- **MIDI Dataset Diagnostics** — Automatically scans `data/midi/` and reports usable vs. rejected MIDI files.
+- **In-Memory Model Caching** — Loads the trained checkpoint once via `ModelStore` for fast generation without reloading weights on every request.
+- **File Management & Download** — Lists generated `.mid` files and provides secure download endpoints.
 
-    cd "C:\Users\E SRINIVASULU\Desktop\Code alpha 3rd project"
-    python -m pip install -r requirements.txt
-    python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+## Tech Stack
 
-Then open http://127.0.0.1:8000. FastAPI serves the custom frontend and API from the same origin.
+- **Backend:** Python, FastAPI, Uvicorn
+- **Machine Learning & Audio:** PyTorch (LSTM), `music21`
+- **Frontend:** HTML5, CSS3, Vanilla JavaScript (Fetch API)
 
-For auto-reload during development:
+## Project Structure
 
-    python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
+```text
+├── backend/
+│   ├── __init__.py
+│   └── main.py              # FastAPI server, API routes, and ModelStore
+├── frontend/
+│   ├── index.html           # Studio dashboard UI
+│   ├── style.css            # Responsive dark studio styling
+│   └── script.js            # Frontend API integration and interactions
+├── data/
+│   └── midi/                # MIDI training corpus
+├── artifacts/
+│   └── music_lstm.pt        # Trained PyTorch LSTM checkpoint
+├── generated_music/         # Output directory for generated MIDI files
+├── music_model.py           # Core LSTM architecture, preprocessing, and MIDI export
+└── requirements.txt         # Python dependencies
+```
 
-## Project structure
+## Getting Started
 
-- `backend/main.py` — FastAPI API and static frontend server
-- `frontend/index.html` — dashboard markup
-- `frontend/style.css` — responsive dark studio UI
-- `frontend/script.js` — Fetch API integration and interactions
-- `data/midi/` — MIDI training corpus
-- `artifacts/music_lstm.pt` — existing trained LSTM checkpoint
-- `generated_music/` — generated MIDI outputs
-- `music_model.py` — existing LSTM and MIDI pipeline
+### Prerequisites
 
-## API endpoints
+- Python 3.9+
+- `pip`
 
-- `GET /api/health` — backend, checkpoint, device, and dynamic MIDI dataset status
-- `GET /api/dataset` — parsed MIDI diagnostics and usable/rejected counts
-- `POST /api/train` — starts background LSTM training with `epochs` and `sequence_length`
-- `GET /api/training` — current training state, epoch, and loss
-- `POST /api/generate` — generates and saves a MIDI using `generated_length`, `temperature`, `tempo`, and optional `seed_file`
-- `GET /api/generated` — lists generated MIDI files
-- `GET /api/download/{filename}` — securely downloads a generated `.mid` file
+### Installation & Running
 
-## LSTM integration
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/shravanreddy2909/Code-Alpha-AI-MUSIC-GENERATOR.git
+   cd Code-Alpha-AI-MUSIC-GENERATOR
+   ```
 
-`backend/main.py` imports `load_corpus`, `load_checkpoint`, `train_model`, `generate_tokens`, and `tokens_to_midi` directly from the existing `music_model.py`. The checkpoint is loaded once and kept in memory by `ModelStore`, so generation requests do not reload the model. Training runs in a background task, updates `/api/training`, saves the checkpoint, and refreshes the in-memory model.
+2. Install dependencies:
+   ```bash
+   python -m pip install -r requirements.txt
+   ```
 
-## Playback limitation
+3. Start the FastAPI server:
+   ```bash
+   python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+   ```
+   For development with auto-reload:
+   ```bash
+   python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
+   ```
 
-Generated output is MIDI, which contains musical instructions rather than audio samples. The frontend does not pretend a MIDI file is an audio file. It provides a real download control and explains that the file should be opened in a MIDI-capable player or DAW. Audio rendering would require a synthesizer/SoundFont dependency, which was not present in the existing project.
+4. Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser.
 
-## Verification
+## API Reference
 
-The FastAPI root, health API, real LSTM generation endpoint, generated-file listing, and generated MIDI download endpoint have all been tested successfully. The current dataset reports 20 files found, 20 usable, and 0 rejected. The active frontend is `frontend/index.html`, served by `backend/main.py`.
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Returns backend, checkpoint, device, and dataset status |
+| `GET` | `/api/dataset` | Returns parsed MIDI diagnostics and usable/rejected file counts |
+| `POST` | `/api/train` | Starts background LSTM training (`epochs`, `sequence_length`) |
+| `GET` | `/api/training` | Returns current training state, epoch, and loss |
+| `POST` | `/api/generate` | Generates a MIDI file (`generated_length`, `temperature`, `tempo`, optional `seed_file`) |
+| `GET` | `/api/generated` | Lists all generated `.mid` files |
+| `GET` | `/api/download/{filename}` | Downloads a generated `.mid` file |
+
+## Notes & Limitations
+
+- **MIDI Output Format:** The model outputs standard `.mid` files containing musical instructions rather than raw audio waveforms. Open downloaded files in a MIDI-capable player or DAW (such as MuseScore, FL Studio, or GarageBand) for playback.
