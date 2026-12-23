@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f7fb">
+  <title>AI Music Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Red+Hat+Text:wght@500;600;700&family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="/"><span class="brand-mark"><i></i><i></i><i></i><i></i></span><span>AI Music Studio</span></a><div class="server-status"><span class="status-dot"></span><span id="server-status">Connecting</span></div></header>
+  <main class="shell">
+    <section class="hero"><div><p class="eyebrow">LSTM composition engine</p><h1>Make something<br><span>only you can hear.</span></h1><p class="hero-copy">Train on your MIDI collection, explore the model's musical memory, and generate a new composition in seconds.</p></div><div class="hero-orb" aria-hidden="true">♪</div></section>
+
+    <section class="stats-grid" aria-label="Dataset statistics"><article class="stat-card"><span class="stat-icon purple">♬</span><div><p>Total MIDI files</p><strong id="total-files">—</strong></div></article><article class="stat-card"><span class="stat-icon blue">✓</span><div><p>Usable for training</p><strong id="usable-files">—</strong></div></article><article class="stat-card"><span class="stat-icon sand">!</span><div><p>Rejected files</p><strong id="rejected-files">—</strong></div></article><article class="stat-card"><span class="stat-icon green">◈</span><div><p>Compute device</p><strong id="device">—</strong></div></article></section>
+
+    <section class="workspace">
+      <article class="panel"><div class="panel-heading"><div><span class="section-kicker">01 / MODEL</span><h2>Training settings</h2></div><span class="panel-icon">✦</span></div><p class="panel-copy">Teach the LSTM the patterns inside your validated MIDI collection.</p><div class="control-grid"><label class="control"><span>Training epochs <span class="info" title="Number of complete passes over the training sequences.">?</span></span><output id="epochs-value">30</output><input id="epochs" type="range" min="5" max="100" step="5" value="30"></label><label class="control"><span>Context length <span class="info" title="Number of previous note tokens used to predict the next token.">?</span></span><output id="context-value">32</output><input id="context" type="range" min="8" max="64" step="4" value="32"></label></div><button class="button button-primary full" id="train-button">Train LSTM</button><div class="training-status"><span id="training-status">Ready to train</span><span id="training-loss"></span></div><div class="progress-track"><div class="progress-value" id="training-progress"></div></div></article>
+
+      <article class="panel"><div class="panel-heading"><div><span class="section-kicker">02 / COMPOSE</span><h2>Music generation settings</h2></div><span class="panel-icon blue">♫</span></div><p class="panel-copy">Sample a fresh musical continuation from the trained checkpoint.</p><label class="select-control"><span>Seed composition <span class="info" title="The selected MIDI supplies the opening context for generation.">?</span></span><select id="seed-file"><option value="">First available composition</option></select></label><div class="control-grid three"><label class="control"><span>New note events <span class="info" title="Number of new note, chord, or rest events to sample.">?</span></span><output id="length-value">96</output><input id="length" type="range" min="16" max="256" step="8" value="96"></label><label class="control"><span>Creativity <span class="info" title="Higher values add randomness; lower values stay closer to learned patterns.">?</span></span><output id="temperature-value">0.8</output><input id="temperature" type="range" min="0.2" max="1.8" step="0.1" value="0.8"></label><label class="control"><span>Tempo (BPM) <span class="info" title="Tempo written into the exported MIDI file.">?</span></span><output id="tempo-value">90</output><input id="tempo" type="range" min="40" max="180" step="5" value="90"></label></div><div class="action-row"><button class="button button-gradient" id="generate-button">Generate Music</button><button class="button button-secondary" id="play-button" disabled>Play Music</button><button class="button button-secondary" id="download-button" disabled>Download MIDI</button></div><div class="generation-message" id="generation-message">Train the model first to enable generation.</div></article>
+    </section>
+
+    <section class="library-section"><div class="library-heading"><div><span class="section-kicker">03 / OUTPUTS</span><h2>Generated music</h2></div><button class="text-button" id="refresh-button">↻ Refresh</button></div><div class="player-notice"><span class="notice-icon">♫</span><div><strong>MIDI output</strong><p>MIDI is a note-instruction format, not an audio file. Use Play Music where supported or download the MIDI for a MIDI-capable player or DAW.</p></div></div><div class="music-list" id="music-list"><div class="empty-state"><div class="empty-icon">∿</div><h3>No compositions yet</h3><p>Generate your first piece to see it here.</p></div></div></section>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>
